@@ -1,16 +1,26 @@
 name: CI
-on: push
+on: [push, pull_request]
+
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: jdx/mise-action@v5.5.0
-        with:
-          install: true
-      - name: Setup
-        run: mise run setup
-      - name: Lint
-        run: mise run lint
-      - name: Test
-        run: mise run test
+      - uses: actions/checkout@v4.4.0
+      - uses: jdx/mise-action@v2.4.4
+      - run: mise run setup
+      - run: mise run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.4.0
+      - uses: jdx/mise-action@v2.4.4
+      - run: mise run setup
+      - run: mise run test
+
+  verify:
+    name: CI result
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "All checks passed"
