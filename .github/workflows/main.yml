@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4.4.0
       - uses: jdx/mise-action@v2.4.4
       - run: mise run setup
-      - run: mise run test
+      - run: exit 1
 
   verify:
     name: CI result
