@@ -31,8 +31,7 @@ jobs:
             label: ubuntu-26.04
     runs-on: ${{ matrix.os }}
     env:
-    cache: none
-
+      cache: none
     steps:
       - uses: actions/checkout@v4.3.0
       - uses: jdx/mise-action@v2.4.4
