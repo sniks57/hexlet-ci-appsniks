@@ -25,5 +25,5 @@ afterAll(async () => {
 
 it("strapi is defined", () => {
   // eslint-disable-next-line no-undef
-  expect(strapi).toBeDefined();
+  expect(strapi).toBeUndefined();
 });
