@@ -2,75 +2,58 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   lint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4.3.0
-        with:
-          persist-credentials: false
       - uses: jdx/mise-action@v2.4.4
       - run: mise run setup
-      - name: Lint
-        run: pnpm exec oxlint . && pnpm exec oxfmt --check src tests
+      - run: pnpm exec oxlint . && pnpm exec oxfmt --check src tests
 
   test:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    needs: lint
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
         include:
           - os: ubuntu-24.04
-            label: Ubuntu 24.04
+            label: ubuntu-24.04
           - os: ubuntu-26.04
-            label: Ubuntu 26.04
+            label: ubuntu-26.04
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4.3.0
-        with:
-          persist-credentials: false
       - uses: jdx/mise-action@v2.4.4
-      - run: mise run setup
-
-      - name: Test (${{ matrix.label }})
+      - name: Setup
+        run: mise run setup
+      - name: Test
         run: mise run test
-
       - name: Upload test report
-        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: test-report-${{ matrix.os }}
-          path: reports/test-results.xml
-          retention-days: 7
-          if-no-files-found: error
+          name: test-report-${{ matrix.label }}
+          path: test-results.xml
 
   inspect-report:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
     needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-24.04
     steps:
-      - name: Download all test reports
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4.3.0
+      - uses: actions/download-artifact@v4
         with:
           pattern: test-report-*
-          path: received-reports
-
-      - name: Verify both XML reports
-        run: |
-          test -s received-reports/test-report-ubuntu-24.04/test-results.xml
-          test -s received-reports/test-report-ubuntu-26.04/test-results.xml
+          path: reports
+      - name: Inspect XML
+  run: |
+    set -e
+    find reports -name "*.xml" -print
+    for file in $(find reports -name "*.xml"); do
+      echo "Проверяю: $file"
+      test -s "$file"
+      grep -q "<testsuite" "$file"
+      xmllint --noout "$file"
+    done

@@ -1,5 +1,5 @@
-const fs = require('fs');
-const { setupStrapi } = require('./helpers/strapi.js');
+const fs = require("fs");
+const { setupStrapi } = require("./helpers/strapi.js");
 
 /** this code is called once before any test is called */
 beforeAll(async () => {
@@ -9,7 +9,7 @@ beforeAll(async () => {
 /** this code is called once before all the tested are finished */
 afterAll(async () => {
   // eslint-disable-next-line no-undef
-  const dbSettings = strapi.config.get('database.connections.default.settings');
+  const dbSettings = strapi.config.get("database.connections.default.settings");
 
   // close server to release the db-file
   await strapi.destroy(); // eslint-disable-line no-undef
@@ -23,7 +23,7 @@ afterAll(async () => {
   }
 });
 
-it('strapi is defined', () => {
+it("strapi is defined", () => {
   // eslint-disable-next-line no-undef
   expect(strapi).toBeDefined();
 });
