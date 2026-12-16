@@ -1,4 +1,4 @@
-name: CI
+name: задание 10
 
 on:
   push:
@@ -37,6 +37,7 @@ jobs:
         with:
           name: test-report-${{ matrix.label }}
           path: test-results.xml
+          if-no-files-found: error
 
   inspect-report:
     needs: test
@@ -50,6 +51,7 @@ jobs:
           merge-multiple: true
       - name: Inspect XML
         run: |
+          mkdir -p reports
           find reports -name "*.xml" -print
           for file in $(find reports -name "*.xml"); do
             echo "Проверяю: $file"
