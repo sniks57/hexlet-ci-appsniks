@@ -30,7 +30,6 @@ jobs:
           - os: ubuntu-26.04
             label: ubuntu-26.04
     runs-on: ${{ matrix.os }}
-    cache: none
 
     steps:
       - uses: actions/checkout@v4.3.0
