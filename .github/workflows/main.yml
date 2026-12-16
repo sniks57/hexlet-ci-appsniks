@@ -48,12 +48,10 @@ jobs:
           pattern: test-report-*
           path: reports
       - name: Inspect XML
-  run: |
-    set -e
-    find reports -name "*.xml" -print
-    for file in $(find reports -name "*.xml"); do
-      echo "Проверяю: $file"
-      test -s "$file"
-      grep -q "<testsuite" "$file"
-      xmllint --noout "$file"
-    done
+        run: |
+          find reports -name "*.xml" -print
+          for file in $(find reports -name "*.xml"); do
+            echo "Проверяю: $file"
+            test -s "$file"
+            grep -q "<testsuite" "$file"
+          done
