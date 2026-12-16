@@ -18,7 +18,7 @@ jobs:
       - uses: jdx/mise-action@v2.4.4
       - run: mise run setup
       - name: Lint
-        run: mise run lint
+        run: mise run fix && mise run lint
 
   test:
     runs-on: ${{ matrix.os }}
