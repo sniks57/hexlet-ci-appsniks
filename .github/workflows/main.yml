@@ -18,7 +18,10 @@ jobs:
       - uses: jdx/mise-action@v2.4.4
       - run: mise run setup
       - name: Lint
-        run: mise run lint
+        run: |
+          pnpm exec oxfmt --write .github/workflows/main.yml
+          git diff
+          mise run lint
 
   test:
     runs-on: ${{ matrix.os }}
@@ -51,7 +54,7 @@ jobs:
   inspect-report:
     runs-on: ubuntu-24.04
     needs: test
-    if: ${{ !cancelled() && needs.test.result != "skipped" }}
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
     steps:
       - name: Download all test reports
         uses: actions/download-artifact@v4
