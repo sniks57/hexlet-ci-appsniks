@@ -47,6 +47,7 @@ jobs:
         with:
           pattern: test-report-*
           path: reports
+          merge-multiple: true
       - name: Inspect XML
         run: |
           find reports -name "*.xml" -print
