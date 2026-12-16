@@ -30,7 +30,7 @@ jobs:
         run: printf '%s\n' "$CHECK_LABEL"
 
       - name: Manual run information
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+        if: github.event_name == 'workflow_dispatch'
         run: echo 'This step was requested manually'
 
       - name: Show run information
@@ -47,4 +47,4 @@ jobs:
 
       - name: Explain failure
         if: ${{ failure() }}
-        run: echo 'A check failed. Open the first failed step and inspect its log.'
+        run: echo 'A check failed. Open the first failed step'
