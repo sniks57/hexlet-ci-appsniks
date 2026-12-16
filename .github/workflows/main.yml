@@ -5,12 +5,13 @@ on:
   pull_request:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   lint:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4.3.0
       - uses: jdx/mise-action@v2.4.4
@@ -30,34 +31,45 @@ jobs:
           - os: ubuntu-26.04
             label: ubuntu-26.04
     runs-on: ${{ matrix.os }}
-
     steps:
       - uses: actions/checkout@v4.3.0
       - uses: jdx/mise-action@v2.4.4
+
+      - name: Get pnpm store directory
+        id: pnpm-store
+        shell: bash
+        run: printf 'path=%s\n' "$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
       - name: Cache pnpm store
-        uses: actions/cache@v4.3.0
+        id: pnpm-cache
+        uses: actions/cache@v4
         with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-
-      - name: Setup
-        run: mise run setup
+            ${{ runner.os }}-pnpm-store-
+
+      - run: mise run setup
+
       - name: Test
         run: mise run test
+
       - name: Upload test report
-        uses: actions/upload-artifact@v4.6.2
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
           name: test-report-${{ matrix.label }}
-          path: "**/*.xml"
+          path: reports/*.xml
           if-no-files-found: error
 
   inspect-report:
     needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    timeout-minutes: 15
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4.3.0
-      - uses: actions/download-artifact@v4.3.0
+      - uses: actions/download-artifact@v4
         with:
           pattern: test-report-*
           path: reports
@@ -67,7 +79,24 @@ jobs:
           mkdir -p reports
           find reports -name "*.xml" -print
           for file in $(find reports -name "*.xml"); do
-            echo "Проверяю: $file"
+            echo "Проверяю $file"
             test -s "$file"
             grep -q "<testsuite" "$file"
           done
+
+  verify:
+    name: CI result
+    needs: [lint, test]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check required jobs
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          echo "lint=$LINT_RESULT"
+          echo "test=$TEST_RESULT"
+          test "$LINT_RESULT" = "success"
+          test "$TEST_RESULT" = "success"
