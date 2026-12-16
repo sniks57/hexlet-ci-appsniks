@@ -25,7 +25,7 @@ jobs:
       - uses: jdx/mise-action@v2.4.4
       - run: mise run setup
       - name: Lint
-        run: pnpm exec oxlint && pnpm exec oxfmt --check --no-error-on-unmatched-pattern '**/*.{ts,tsx,js,jsx,mjs,cjs}'
+        run: pnpm exec oxlint . && pnpm exec oxfmt --check src tests
 
   test:
     runs-on: ${{ matrix.os }}
