@@ -30,7 +30,6 @@ jobs:
           - os: ubuntu-26.04
             label: ubuntu-26.04
     runs-on: ${{ matrix.os }}
-    env:
     cache: none
 
     steps:
