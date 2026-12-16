@@ -14,8 +14,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4.3.0
 
       - name: Show workflow values
         run: |
@@ -39,11 +38,9 @@ jobs:
           LABEL: ${{ vars.CI_LABEL || 'training' }}
         run: printf '%s\n' "$LABEL"
 
-      - name: Setup mise
-        uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v2.4.4
 
-      - name: Install dependencies
-        run: mise run setup
+      - run: mise run setup
 
       - name: Test
         run: mise run test
