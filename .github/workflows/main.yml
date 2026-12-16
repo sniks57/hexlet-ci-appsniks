@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   CHECK_LABEL: training
 
@@ -16,27 +19,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4.3.0
 
-      - name: Show workflow values
+      - name: Check training secret
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          TRAINING_SECRET: ${{ secrets.TRAINING_SECRET }}
         run: |
-          printf '%s\n' "$CHECK_LABEL"
-          printf '%s\n' "$GITHUB_WORKFLOW"
+          test -n "$TRAINING_SECRET"
+          echo 'TRAINING_SECRET is set'
 
-      - name: Show step value
+    
+      - name: Read repository name via gh api
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
-          CHECK_LABEL: local-step
-        run: printf '%s\n' "$CHECK_LABEL"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api "repos/${{ github.repository }}" --jq .name
 
-      - name: Show workflow value again
-        run: printf '%s\n' "$CHECK_LABEL"
-
-      - name: Manual run information
-        if: github.event_name == 'workflow_dispatch'
-        run: echo 'This step was requested manually'
-
-      - name: Show run information
+      
+      - name: Print PR title
+        if: ${{ github.event_name == 'pull_request' }}
         env:
-          LABEL: ${{ vars.CI_LABEL || 'training' }}
-        run: printf '%s\n' "$LABEL"
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE"
 
       - uses: jdx/mise-action@v2.4.4
 
@@ -44,7 +47,3 @@ jobs:
 
       - name: Test
         run: mise run test
-
-      - name: Explain failure
-        if: ${{ failure() }}
-        run: echo 'A check failed. Open the first failed step'
